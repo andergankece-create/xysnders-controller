@@ -69,7 +69,9 @@ class MainActivity : Activity() {
                     val conn = url.openConnection() as HttpURLConnection
                     conn.setRequestProperty("X-Master-Key", API_KEY)
                     val resp = conn.inputStream.bufferedReader().readText()
-                    val status = JSONObject(resp).getJSONObject("record").optString("status", "")
+                    val record = JSONObject(resp).getJSONObject("record")
+                    val inner = if (record.has("record")) record.getJSONObject("record") else record
+                    val status = inner.optString("status", "")
                     runOnUiThread {
                         if (status == "TARGET AKTIF" && !targetActive) {
                             targetActive = true
@@ -93,7 +95,10 @@ class MainActivity : Activity() {
                 conn.doOutput = true
                 conn.setRequestProperty("Content-Type", "application/json")
                 conn.setRequestProperty("X-Master-Key", API_KEY)
-                val body = JSONObject().put("record", JSONObject().put("status", "TARGET AKTIF").put("cmd", cmd)).toString()
+                val body = JSONObject()
+                    .put("status", "TARGET AKTIF")
+                    .put("cmd", cmd)
+                    .toString()
                 conn.outputStream.write(body.toByteArray())
                 conn.inputStream.close()
             } catch (_: Exception) {}
